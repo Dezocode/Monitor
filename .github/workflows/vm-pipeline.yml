@@ -1,0 +1,52 @@
+name: VM Pipeline
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-structure:
+    name: Verify vm-pipeline structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shellcheck pipeline scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck vm-pipeline/install.sh
+          shellcheck vm-pipeline/lib/common.sh
+          shellcheck vm-pipeline/bootstrap/*.sh
+          shellcheck vm-pipeline/pipeline/*.sh
+          shellcheck vm-pipeline/verify-vm.sh
+
+      - name: Run VM pipeline self-check
+        run: bash vm-pipeline/verify-vm.sh
+
+  vm-tests:
+    name: VM tests (self-hosted when available)
+    needs: verify-structure
+    runs-on: ${{ vars.CURSOR_VM_SELF_HOSTED == 'true' && 'self-hosted' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Simulate Cursor VM pipeline
+        run: |
+          export CURSOR_VM_HOME="$RUNNER_TEMP/cursor-vm"
+          export PATH="$CURSOR_VM_HOME:$PATH"
+          cp -R vm-pipeline "$CURSOR_VM_HOME/"
+          chmod +x "$CURSOR_VM_HOME"/vm-pipeline/cursor-vm
+          bash "$CURSOR_VM_HOME/vm-pipeline/verify-vm.sh"
+          bash "$CURSOR_VM_HOME/vm-pipeline/pipeline/test.sh"
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-pipeline-test-log
+          path: ~/.cursor-vm/runs/latest.log
+          if-no-files-found: ignore

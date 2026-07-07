@@ -9,6 +9,18 @@ One-command installation script for a complete AI development environment includ
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Dezocode/Monitor/main/install.sh)"
 ```
 
+## 🖥️ **Cursor VM Bootstrap + Pipeline**
+
+Run tests on **your VM** with **your GitHub credentials** after pushes from Cursor iOS / Cloud Agent:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Dezocode/Monitor/main/vm-pipeline/install.sh)"
+```
+
+Then: `cursor-vm bootstrap` → `cursor-vm run --watch`
+
+See [vm-pipeline/README.md](vm-pipeline/README.md) for the full iOS → GitHub → VM flow.
+
 **Verify Installation:**
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Dezocode/Monitor/main/verify-install.sh)"

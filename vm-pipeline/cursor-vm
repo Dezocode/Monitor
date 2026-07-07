@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# cursor-vm: unified CLI entrypoint installed onto the VM PATH.
+
+set -euo pipefail
+
+INSTALL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$INSTALL_ROOT/lib/common.sh"
+
+usage() {
+  cat <<EOF
+cursor-vm — bootstrap + pipeline for Cursor iOS / Cloud Agent -> GitHub -> VM
+
+Usage:
+  cursor-vm bootstrap              # Install deps + configure GitHub + verify
+  cursor-vm bootstrap --token PAT  # Non-interactive GitHub auth
+  cursor-vm sync [repo] [branch]   # Pull latest from GitHub
+  cursor-vm test [sync-first]      # Run tests, log to ~/.cursor-vm/runs/
+  cursor-vm run [repo] [branch] [--watch]
+  cursor-vm watch local            # Live tail local test output
+  cursor-vm watch actions [repo]     # Live tail GitHub Actions via gh run watch
+  cursor-vm runner configure [repo]  # Register self-hosted Actions runner
+  cursor-vm runner start           # Start runner in tmux
+  cursor-vm verify                 # Re-check GitHub permissions
+
+Config: $CURSOR_VM_CONFIG
+Logs:   $CURSOR_VM_LOG_DIR
+Runs:   $CURSOR_VM_RUNS_DIR
+EOF
+}
+
+cmd_bootstrap() {
+  bash "$INSTALL_ROOT/bootstrap/deps.sh"
+  if [[ "${1:-}" == "--token" ]]; then
+    bash "$INSTALL_ROOT/bootstrap/github.sh" token "${2:-}"
+  else
+    bash "$INSTALL_ROOT/bootstrap/github.sh" login
+  fi
+  bash "$INSTALL_ROOT/bootstrap/github.sh" verify
+  save_config
+  log_success "Bootstrap complete"
+}
+
+main() {
+  local cmd="${1:-}"
+  shift || true
+  case "$cmd" in
+    bootstrap) cmd_bootstrap "$@" ;;
+    sync)      bash "$INSTALL_ROOT/pipeline/sync.sh" "$@" ;;
+    test)      bash "$INSTALL_ROOT/pipeline/test.sh" "$@" ;;
+    run)       bash "$INSTALL_ROOT/pipeline/run.sh" "$@" ;;
+    watch)     bash "$INSTALL_ROOT/pipeline/watch.sh" "$@" ;;
+    runner)    bash "$INSTALL_ROOT/bootstrap/runner.sh" "$@" ;;
+    verify)    bash "$INSTALL_ROOT/bootstrap/github.sh" verify ;;
+    ""|-h|--help|help) usage ;;
+    *)
+      log_error "Unknown command: $cmd"
+      usage
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"
