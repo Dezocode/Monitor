@@ -69,5 +69,19 @@ timestamp() {
 }
 
 latest_run_file() {
-  ls -1t "$CURSOR_VM_RUNS_DIR"/*.log 2>/dev/null | head -1 || true
+  local latest="" f mtime latest_mtime=0
+  shopt -s nullglob
+  for f in "$CURSOR_VM_RUNS_DIR"/*.log; do
+    if mtime=$(stat -c '%Y' "$f" 2>/dev/null); then
+      :
+    else
+      mtime=$(stat -f '%m' "$f")
+    fi
+    if [[ "$mtime" -gt "$latest_mtime" ]]; then
+      latest_mtime=$mtime
+      latest=$f
+    fi
+  done
+  shopt -u nullglob
+  [[ -n "$latest" ]] && echo "$latest"
 }

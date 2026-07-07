@@ -28,9 +28,8 @@ configure_runner() {
   require_cmd gh
   load_config
 
-  local token owner name
+  local token name
   token="$(gh api -X POST "repos/${repo}/actions/runners/registration-token" --jq .token)"
-  owner="${repo%%/*}"
   name="${RUNNER_NAME:-cursor-vm-$(hostname -s 2>/dev/null || hostname)}"
 
   mkdir -p "$RUNNER_DIR"

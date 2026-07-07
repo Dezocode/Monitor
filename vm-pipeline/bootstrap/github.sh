@@ -65,7 +65,8 @@ github_verify() {
   gh api user --jq '.login' >/dev/null
   log_success "API user access OK"
 
-  local test_repo="cursor-vm-bootstrap-test-$(timestamp | tr '[:upper:]' '[:lower:]')"
+  local test_repo
+  test_repo="cursor-vm-bootstrap-test-$(timestamp | tr '[:upper:]' '[:lower:]')"
   log_info "Creating ephemeral test repo: ${GITHUB_USER}/${test_repo}"
   gh repo create "${GITHUB_USER}/${test_repo}" --private --confirm >/dev/null
 

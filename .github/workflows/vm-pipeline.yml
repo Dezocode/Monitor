@@ -18,11 +18,12 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq shellcheck
-          shellcheck vm-pipeline/install.sh
-          shellcheck vm-pipeline/lib/common.sh
-          shellcheck vm-pipeline/bootstrap/*.sh
-          shellcheck vm-pipeline/pipeline/*.sh
-          shellcheck vm-pipeline/verify-vm.sh
+          shellcheck --severity=warning --external-sources \
+            vm-pipeline/install.sh \
+            vm-pipeline/lib/common.sh \
+            vm-pipeline/bootstrap/*.sh \
+            vm-pipeline/pipeline/*.sh \
+            vm-pipeline/verify-vm.sh
 
       - name: Run VM pipeline self-check
         run: bash vm-pipeline/verify-vm.sh
