@@ -22,8 +22,11 @@ EOF
 }
 
 main() {
-  local repo="${CURSOR_VM_REPO}"
-  local branch="${CURSOR_VM_BRANCH}"
+  ensure_dirs
+  load_config
+
+  local repo="$CURSOR_VM_REPO"
+  local branch="$CURSOR_VM_BRANCH"
   local watch=false
 
   while [[ $# -gt 0 ]]; do
@@ -31,9 +34,9 @@ main() {
       --watch) watch=true; shift ;;
       -h|--help|help) usage; exit 0 ;;
       *)
-        if [[ "$repo" == "${CURSOR_VM_REPO}" && "$1" == *"/"* ]]; then
+        if [[ "$1" == *"/"* ]]; then
           repo="$1"
-        elif [[ "$branch" == "${CURSOR_VM_BRANCH}" ]]; then
+        elif [[ "$1" != --* ]]; then
           branch="$1"
         else
           log_error "Unexpected argument: $1"
@@ -44,9 +47,6 @@ main() {
         ;;
     esac
   done
-
-  ensure_dirs
-  load_config
 
   log_info "Pipeline: ${repo}@${branch}"
   bash "$SCRIPT_DIR/sync.sh" "$repo" "$branch"

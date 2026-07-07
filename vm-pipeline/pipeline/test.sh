@@ -52,8 +52,10 @@ discover_and_run_tests() {
     run_step "vm-pipeline verify" bash "$repo_dir/vm-pipeline/verify-vm.sh"
   fi
 
-  if [[ -f "$repo_dir/verify-install.sh" ]]; then
+  if [[ -f "$repo_dir/verify-install.sh" && "$(uname -s)" == "Darwin" ]]; then
     run_step "verify-install.sh" bash "$repo_dir/verify-install.sh"
+  elif [[ -f "$repo_dir/verify-install.sh" ]]; then
+    log_info "Skipping verify-install.sh (macOS only)" | tee -a "$log_file"
   fi
 
   if [[ -f "$repo_dir/package.json" ]] && command -v npm >/dev/null 2>&1; then

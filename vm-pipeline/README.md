@@ -82,7 +82,7 @@ export GITHUB_TOKEN="ghp_your_pat_with_repo_and_workflow"
 cursor-vm bootstrap --token "$GITHUB_TOKEN"
 ```
 
-PAT scopes: `repo`, `workflow`, `read:org` (classic) or fine-grained with **Administration** + **Contents** write.
+PAT scopes: `repo`, `workflow`, `read:org`, `delete_repo` (classic) or fine-grained with **Administration** + **Contents** write.
 
 ## File layout
 

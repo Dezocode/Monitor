@@ -11,7 +11,7 @@ usage() {
   cat <<'EOF'
 Usage:
   github.sh login              # Interactive gh auth login (recommended)
-  github.sh token <PAT>        # Non-interactive PAT login (repo + workflow scopes)
+  github.sh token <PAT>        # Non-interactive PAT login (repo + workflow + delete_repo scopes)
   github.sh verify             # Validate create/push/watch permissions
   github.sh identity           # Show authenticated GitHub user
 
@@ -23,8 +23,8 @@ EOF
 
 github_login_interactive() {
   log_info "Starting interactive GitHub login..."
-  log_info "Use your Dezocode account. Required scopes: repo, workflow, read:org"
-  gh auth login -h github.com -p https -s repo -s workflow -s read:org
+  log_info "Use your Dezocode account. Required scopes: repo, workflow, read:org, delete_repo"
+  gh auth login -h github.com -p https -s repo -s workflow -s read:org -s delete_repo
   gh auth setup-git
 }
 
@@ -83,7 +83,12 @@ github_verify() {
   log_success "Can create repos and push"
 
   log_info "Cleaning up test repo..."
-  gh repo delete "${GITHUB_USER}/${test_repo}" --yes >/dev/null
+  if gh repo delete "${GITHUB_USER}/${test_repo}" --yes >/dev/null 2>&1; then
+    log_success "Removed ephemeral test repo"
+  else
+    log_warn "Could not delete ${GITHUB_USER}/${test_repo} (needs delete_repo scope)"
+    log_warn "Remove it manually: gh repo delete ${GITHUB_USER}/${test_repo} --yes"
+  fi
   rm -rf "$test_dir"
   log_success "GitHub VM access verified end-to-end"
 }

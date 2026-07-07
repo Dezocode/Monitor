@@ -38,7 +38,9 @@ jobs:
       - name: Simulate Cursor VM pipeline
         run: |
           export CURSOR_VM_HOME="$RUNNER_TEMP/cursor-vm"
+          export CURSOR_VM_WORKTREE="$GITHUB_WORKSPACE"
           export PATH="$CURSOR_VM_HOME:$PATH"
+          mkdir -p "$CURSOR_VM_HOME"
           cp -R vm-pipeline "$CURSOR_VM_HOME/"
           chmod +x "$CURSOR_VM_HOME"/vm-pipeline/cursor-vm
           bash "$CURSOR_VM_HOME/vm-pipeline/verify-vm.sh"
@@ -49,5 +51,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vm-pipeline-test-log
-          path: ~/.cursor-vm/runs/latest.log
+          path: ${{ runner.temp }}/cursor-vm/runs/latest.log
           if-no-files-found: ignore
